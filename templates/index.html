@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能教学助手</title>
+<style>
+/* Playfair Display (标题) + Source Sans 3 (正文) - Editorial 教育风格 */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Editorial 风格 - 优雅教育平台 */
+  --primary: #1e3a5f;        /* 深靛蓝 */
+  --primary-hover: #152a47;
+  --primary-light: #e8eef5;
+  --secondary: #64748b;      /* 优雅灰 */
+  --cta: #e07a3d;           /* 暖橙 */
+  --cta-hover: #c96a32;
+  --accent-teal: #0d9488;   /* 青色点缀 */
+  --accent-amber: #d97706; /* 琥珀强调 */
+
+  /* 背景 - 更温暖的色调 */
+  --bg: #faf9f7;
+  --sidebar-bg: #ffffff;
+  --card-bg: #ffffff;
+
+  /* 边框与阴影 - 更精致的阴影 */
+  --border: #e5e3df;
+  --border-hover: #d1cfc9;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
+
+  /* Editorial 特色 - 细腻纸张质感 */
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+  --shadow-card-hover: 0 2px 8px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.05);
+
+  /* 文字层次 */
+  --text: #1a1a1a;
+  --text-2: #4a4a4a;
+  --text-3: #8a8a8a;
+  --text-muted: #6b6b6b;
+
+  /* 强调色 */
+  --success: #0d9488;
+  --success-light: #ccfbf1;
+
+  /* 学科标签色 - 更沉稳 */
+  --math-color: #1e40af; --math-bg: #dbeafe;
+  --physics-color: #065f46; --physics-bg: #d1fae5;
+  --chemistry-color: #5b21b6; --chemistry-bg: #ede9fe;
+  --biology-color: #15803d; --biology-bg: #dcfce7;
+  --chinese-color: #b91c1c; --chinese-bg: #fee2e2;
+  --english-color: #a16207; --english-bg: #fef9c3;
+  --history-color: #9a3412; --history-bg: #ffedd5;
+  --politics-color: #be185d; --politics-bg: #fce7f3;
+  --geography-color: #0e7490; --geography-bg: #cffafe;
+
+  /* 圆角 - 更精致的小圆角 */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+
+  /* 字体 - Playfair Display (标题) + Source Sans 3 (正文) */
+  --font-heading: 'Playfair Display', 'PingFang SC', 'Microsoft YaHei', serif;
+  --font-body: 'Source Sans 3', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* ── Dark Mode ── */
+[data-theme="dark"] {
+  --bg: #141414;
+  --sidebar-bg: #1c1c1c;
+  --card-bg: #1c1c1c;
+  --border: #2a2a2a;
+  --border-hover: #3a3a3a;
+  --text: #e8e8e8;
+  --text-2: #b8b8b8;
+  --text-3: #787878;
+  --text-muted: #888888;
+  --primary-light: #1e3a5f;
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.2), 0 4px 12px rgba(0,0,0,0.15);
+  --shadow-card-hover: 0 2px 8px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.2);
+  --math-bg: #1e3a5f;
+  --physics-bg: #064e3b;
+  --chemistry-bg: #2e1065;
+  --biology-bg: #064e3b;
+  --chinese-bg: #7f1d1d;
+  --english-bg: #422006;
+  --history-bg: #7c2d12;
+  --politics-bg: #831843;
+  --geography-bg: #164e63;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ── Main Layout ── */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 300px;
+  min-width: 300px;
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+  padding: 40px 32px;
+  overflow-y: auto;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.sidebar-header {
+  margin-bottom: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+/* ── Theme Toggle ── */
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.theme-toggle:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+.theme-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+[data-theme="dark"] .theme-toggle .sun { display: none; }
+[data-theme="dark"] .theme-toggle .moon { display: block; }
+[data-theme="dark"] .theme-toggle .dark-only { display: none; }
+:not([data-theme="dark"]) .theme-toggle .dark-only { display: none; }
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sidebar-logo svg {
+  width: 32px;
+  height: 32px;
+  color: var(--primary);
+}
+
+.sidebar-logo h2 {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.2px;
+  line-height: 1.3;
+}
+
+.sidebar-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-top: 8px;
+  padding-left: 46px;
+}
+
+/* ── Sidebar Card - Editorial 风格 ── */
+.sidebar-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-card);
+  transition: all 0.25s ease, background 0.3s ease;
+}
+
+.sidebar-card:hover {
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--border-hover);
+}
+
+.card-title {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--text-3);
+  stroke-width: 2;
+}
+
+/* ── Form Fields ── */
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-2);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.field input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.field input::placeholder { color: var(--text-3); }
+
+.field input:focus {
+  border-color: var(--primary);
+  background: var(--card-bg);
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius-xs);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(30, 58, 95, 0.25);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(30, 58, 95, 0.35);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--card-bg);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover {
+  background: var(--bg);
+  border-color: var(--border-hover);
+  color: var(--text);
+}
+
+.btn-sm { padding: 10px 16px; font-size: 13px; }
+
+/* ── Copy Button ── */
+.btn-copy {
+  background: transparent;
+  color: var(--text-3);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+}
+.btn-copy:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+.btn-copy.copied {
+  background: var(--success-light);
+  border-color: var(--success);
+  color: var(--success);
+}
+.btn-copy svg {
+  width: 12px;
+  height: 12px;
+}
+
+.save-msg {
+  font-size: 13px;
+  color: var(--success);
+  margin-left: 12px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.save-msg.show { opacity: 1; }
+
+/* ── Main Content ── */
+.main-content {
+  flex: 1;
+  padding: 48px 56px 100px;
+  max-width: 100%;
+}
+
+/* 居中容器 */
+.main-content-inner {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* ── Header ── */
+.header {
+  margin-bottom: 36px;
+}
+.header h1 {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.header p {
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* ── Card - Editorial 风格 ── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-card);
+  transition: all 0.25s ease, background 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ── Textarea ── */
+textarea {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  display: block;
+  padding: 16px 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.8;
+  resize: vertical;
+  min-height: 140px;
+  font-family: var(--font-body);
+  outline: none;
+  transition: all 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+  text-align: left;
+}
+
+textarea::placeholder { color: var(--text-3); }
+
+textarea:focus {
+  border-color: var(--primary);
+  background: var(--card-bg);
+}
+
+.input-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.file-label { cursor: pointer; }
+.file-label input { display: none; }
+.file-label svg { width: 14px; height: 14px; }
+
+.file-name {
+  font-size: 13px;
+  color: var(--text-3);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Image Preview ── */
+.image-preview {
+  display: none;
+  margin-top: 14px;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.image-preview.show { display: block; }
+.image-preview img {
+  max-width: 180px;
+  max-height: 130px;
+  border-radius: var(--radius-xs);
+  object-fit: cover;
+}
+.image-preview .preview-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.image-preview .preview-name {
+  font-size: 12px;
+  color: var(--text-2);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.image-preview .preview-remove {
+  background: none;
+  border: none;
+  color: var(--text-3);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+.image-preview .preview-remove:hover { color: #ef4444; }
+
+/* ── Keyboard Shortcut Hint ── */
+.shortcut-hint {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-left: auto;
+  padding: 4px 8px;
+  background: var(--bg);
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+.shortcut-hint kbd {
+  font-family: var(--font-body);
+  background: var(--card-bg);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  font-size: 10px;
+}
+
+/* ── Loading ── */
+.loading {
+  display: none;
+  text-align: center;
+  padding: 60px 24px;
+}
+.loading.show { display: block; }
+
+.loader {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 20px;
+  position: relative;
+}
+.loader::before, .loader::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid transparent;
+}
+.loader::before {
+  border-top-color: var(--primary);
+  animation: spin 0.7s cubic-bezier(0.5, 0, 0.5 1) infinite;
+}
+.loader::after {
+  border-bottom-color: var(--border-hover);
+  animation: spin 0.7s cubic-bezier(0.5, 0, 0.5 1) infinite reverse;
+  inset: 4px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.status-text {
+  color: var(--text-2);
+  font-size: 14px;
+  letter-spacing: 0.2px;
+}
+.status-dots::after {
+  content: '';
+  animation: dots 1.5s steps(4, end) infinite;
+}
+@keyframes dots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}
+
+/* ── Error/Retry ── */
+.error-panel {
+  display: none;
+  padding: 20px 24px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+  text-align: center;
+}
+.error-panel.show { display: block; }
+.error-panel .error-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 12px;
+  color: #ef4444;
+}
+.error-panel .error-message {
+  color: #991b1b;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+[data-theme="dark"] .error-panel {
+  background: #450a0a;
+  border-color: #7f1d1d;
+}
+[data-theme="dark"] .error-panel .error-message { color: #fca5a5; }
+
+.retry-btn {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s ease;
+}
+.retry-btn:hover { background: #dc2626; }
+.retry-btn svg { width: 14px; height: 14px; }
+
+/* ── Result ── */
+.result {
+  display: none;
+}
+.result.show {
+  display: block;
+  animation: fadeInUp 0.4s ease both;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.subject-tag {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 18px;
+  letter-spacing: 0.1px;
+}
+.tag-math { background: var(--math-bg); color: var(--math-color); }
+.tag-physics { background: var(--physics-bg); color: var(--physics-color); }
+.tag-chemistry { background: var(--chemistry-bg); color: var(--chemistry-color); }
+.tag-biology { background: var(--biology-bg); color: var(--biology-color); }
+.tag-chinese { background: var(--chinese-bg); color: var(--chinese-color); }
+.tag-english { background: var(--english-bg); color: var(--english-color); }
+.tag-history { background: var(--history-bg); color: var(--history-color); }
+.tag-politics { background: var(--politics-bg); color: var(--politics-color); }
+.tag-geography { background: var(--geography-bg); color: var(--geography-color); }
+
+.question-show {
+  font-size: 14px;
+  color: var(--text-2);
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  line-height: 1.8;
+  border-left: 3px solid var(--primary);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.section-header .section-label {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  letter-spacing: 0.3px;
+  margin-bottom: 0;
+}
+
+.solution-box {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: 18px 22px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  font-size: 14px;
+  margin-bottom: 24px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  position: relative;
+}
+
+.anim-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  margin-bottom: 24px;
+  overflow: auto;
+  background: var(--bg);
+}
+
+.audio-section { display: none; margin-top: 20px; }
+.audio-section.show { display: block; }
+.audio-section .section-label { margin-bottom: 10px; }
+audio {
+  width: 100%;
+  margin-top: 8px;
+  border-radius: var(--radius-xs);
+  outline: none;
+  height: 40px;
+}
+
+/* ── Q&A Section ── */
+.qa-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.qa-section .section-label {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  letter-spacing: 0.3px;
+  margin-bottom: 0;
+}
+
+.qa-input-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.qa-input-row input {
+  flex: 1;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  font-size: 14px;
+  background: var(--card-bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.qa-input-row input:focus {
+  border-color: var(--primary);
+}
+
+.qa-input-row input::placeholder {
+  color: var(--text-3);
+}
+
+.qa-loading {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.loading-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.qa-history {
+  margin-top: 14px;
+}
+
+.qa-item {
+  padding: 14px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+
+.qa-item:last-child {
+  margin-bottom: 0;
+}
+
+.qa-question {
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.qa-question::before {
+  content: '问：';
+}
+
+.qa-answer {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* ── Footer ── */
+.footer {
+  text-align: center;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .app { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    min-width: 100%;
+    height: auto;
+    position: relative;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 24px;
+  }
+  .main-content { padding: 32px 24px 64px; }
+  .shortcut-hint { display: none; }
+}
+
+@media (max-width: 600px) {
+  .main-content { padding: 24px 16px 48px; }
+  .header h1 { font-size: 28px; }
+  .card { padding: 20px; }
+  .sidebar-card { padding: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .qa-input-row { flex-direction: column; }
+  .qa-input-row .btn { width: 100%; }
+}
+
+/* ── Accessibility ── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus visible for keyboard navigation */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" role="complementary" aria-label="侧边栏">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        <h2>智能教学助手</h2>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深色/浅色模式">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display:none;">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <span class="dark-only">浅色</span>
+        <span class="light-only">深色</span>
+      </button>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        使用说明
+      </div>
+      <p style="font-size: 15px; color: var(--text-2); line-height: 1.9;">
+        1. 输入题目文字或上传图片<br>
+        2. 点击"开始解题"<br>
+        3. 查看详细解题步骤和答案<br><br>
+        <strong>快捷键：</strong><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 提交
+      </p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" role="main">
+    <div class="main-content-inner">
+    <div class="header">
+      <h1>输入题目</h1>
+      <p>输入题目，AI 为你逐步讲解</p>
+    </div>
+
+    <!-- Question Input -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <line x1="10" y1="9" x2="8" y2="9"/>
+        </svg>
+        题目内容
+      </div>
+      <label for="questionInput" class="sr-only">输入题目文字</label>
+      <textarea id="questionInput" placeholder="在此输入题目文字，或上传题目图片..." aria-label="题目内容" aria-describedby="inputHint"></textarea>
+      <p id="inputHint" class="sr-only">支持文字输入和图片上传</p>
+
+      <!-- Image Preview -->
+      <div class="image-preview" id="imagePreview" aria-live="polite">
+        <img id="previewImg" src="" alt="题目图片预览">
+        <div class="preview-info">
+          <span class="preview-name" id="previewName"></span>
+          <button type="button" class="preview-remove" id="removeImage" aria-label="移除图片">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-actions">
+        <label class="btn btn-secondary btn-sm file-label" for="imageInput">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          上传图片
+          <input type="file" id="imageInput" accept="image/*" aria-label="上传题目图片">
+        </label>
+        <span class="file-name" id="fileName" aria-live="polite"></span>
+        <div style="flex:1;"></div>
+        <span class="shortcut-hint" aria-label="键盘快捷键"><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span>
+        <button class="btn btn-primary" id="solveBtn" aria-label="开始解题">开始解题</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading" role="status" aria-live="polite">
+      <div class="loader"></div>
+      <div class="status-text"><span id="statusText">正在处理中</span><span class="status-dots" aria-hidden="true"></span></div>
+    </div>
+
+    <!-- Error Panel -->
+    <div class="error-panel" id="errorPanel" role="alert" aria-live="assertive">
+      <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <div class="error-message" id="errorMessage"></div>
+      <button type="button" class="retry-btn" id="retryBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        重试
+      </button>
+    </div>
+
+    <!-- Result -->
+    <div class="card result" id="resultPanel">
+      <span class="subject-tag" id="subjectTag" aria-label="学科类别"></span>
+      <div class="question-show" id="questionShow" aria-label="题目内容"></div>
+
+      <div class="section-header">
+        <div class="section-label">解题思路</div>
+        <button type="button" class="btn-copy" id="copyThinking" aria-label="复制解题思路">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          复制
+        </button>
+      </div>
+      <div class="solution-box" id="thinkingBox" aria-label="解题思路内容"></div>
+
+      <div class="section-header">
+        <div class="section-label">解题答案</div>
+        <button type="button" class="btn-copy" id="copyAnswer" aria-label="复制解题答案">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          复制
+        </button>
+      </div>
+      <div class="solution-box" id="answerBox" style="border-left: 4px solid var(--primary);" aria-label="解题答案内容"></div>
+
+      <div class="section-label">动画演示</div>
+      <div class="anim-box" id="animBox" aria-label="动画演示区域"></div>
+
+      <div class="audio-section" id="audioSection" aria-label="语音讲解">
+        <div class="section-label">语音讲解</div>
+        <audio controls id="audioPlayer" aria-label="语音讲解播放器"></audio>
+      </div>
+
+      <!-- Q&A Section -->
+      <div class="qa-section" id="qaSection">
+        <div class="section-label">解答助手</div>
+        <div class="qa-input-row">
+          <input type="text" id="qaInput" placeholder="输入你的追问，如：对某一步不理解..." aria-label="追问输入框">
+          <button type="button" class="btn btn-primary" id="qaBtn">提问</button>
+        </div>
+        <div class="qa-loading" id="qaLoading" style="display: none;">
+          <span class="loading-spinner"></span>
+          思考中...
+        </div>
+        <div class="qa-history" id="qaHistory"></div>
+      </div>
+    </div>
+
+    <div class="footer" role="contentinfo">智能教学助手 · AI-Powered Teaching Assistant</div>
+    </div>
+  </main>
+</div>
+
+<script>
+// State
+let lastRequestData = null;
+let currentFile = null;
+let lastSolveData = null;  // Store solve result for Q&A
+
+// DOM helpers
+const $ = id => document.getElementById(id);
+
+// ── Theme Toggle ──
+const themeToggle = $('themeToggle');
+const getPreferredTheme = () => localStorage.getItem('theme') || 'light';
+const setTheme = theme => {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('theme', theme);
+  updateThemeToggleLabel();
+};
+const updateThemeToggleLabel = () => {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  themeToggle.querySelector('.light-only').style.display = isDark ? 'none' : 'inline';
+  themeToggle.querySelector('.dark-only').style.display = isDark ? 'inline' : 'none';
+};
+
+themeToggle.addEventListener('click', () => {
+  const current = document.documentElement.getAttribute('data-theme');
+  setTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+// Initialize theme
+setTheme(getPreferredTheme());
+
+// ── Image Preview ──
+const imageInput = $('imageInput');
+const imagePreview = $('imagePreview');
+const previewImg = $('previewImg');
+const previewName = $('previewName');
+const removeImage = $('removeImage');
+const fileName = $('fileName');
+
+imageInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  currentFile = file;
+  const url = URL.createObjectURL(file);
+  previewImg.src = url;
+  previewImg.alt = '题目图片预览';
+  previewName.textContent = file.name;
+  fileName.textContent = file.name;
+  imagePreview.classList.add('show');
+});
+
+removeImage.addEventListener('click', () => {
+  imageInput.value = '';
+  currentFile = null;
+  previewImg.src = '';
+  previewName.textContent = '';
+  fileName.textContent = '';
+  imagePreview.classList.remove('show');
+});
+
+// ── Solve Function ──
+async function doSolve() {
+  const text = $('questionInput').value;
+  const file = currentFile;
+  if (!text.trim() && !file) {
+    showError('请输入题目或上传图片');
+    return;
+  }
+
+  const fd = new FormData();
+  fd.append('text', text);
+  if (file) fd.append('image', file);
+
+  // Store for retry
+  lastRequestData = { text, file };
+
+  $('loading').classList.add('show');
+  $('resultPanel').classList.remove('show');
+  $('errorPanel').classList.remove('show');
+  $('solveBtn').disabled = true;
+
+  const steps = ['正在识别题目', '正在分析学科', '正在求解中', '正在生成动画', '正在合成语音'];
+  let si = 0;
+  const timer = setInterval(() => {
+    if (si < steps.length) $('statusText').textContent = steps[si++];
+  }, 3000);
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 120000); // 2min timeout
+    const resp = await fetch('/api/solve', { method: 'POST', body: fd, signal: controller.signal });
+    clearTimeout(timeoutId);
+    const data = await resp.json();
+    if (data.error) { showError(data.error); return; }
+
+    const tag = $('subjectTag');
+    tag.textContent = data.subject;
+    tag.className = 'subject-tag ' + (data.tag_class || 'tag-chinese');
+
+    $('questionShow').textContent = '题目：' + data.question.substring(0, 200);
+    $('thinkingBox').textContent = data.thinking || data.solution;
+    $('answerBox').textContent = data.answer || '';
+    $('answerBox').style.display = data.answer ? 'block' : 'none';
+    $('animBox').innerHTML = data.animation;
+
+    if (data.audio_url) {
+      $('audioSection').classList.add('show');
+      const player = $('audioPlayer');
+      player.src = data.audio_url;
+      player.play().catch((err) => {
+        console.warn('音频自动播放失败:', err.message);
+        // Show audio section anyway so user can click play manually
+      });
+    } else {
+      $('audioSection').classList.remove('show');
+    }
+
+    // Store solve data for Q&A
+    lastSolveData = {
+      task_id: data.task_id,
+      subject: data.subject,
+      question: data.question,
+      solution: data.solution,
+      thinking: data.thinking,
+      answer: data.answer,
+    };
+    $('qaHistory').innerHTML = '';
+
+    $('resultPanel').classList.add('show');
+  } catch (err) {
+    showError('请求失败: ' + err.message);
+  } finally {
+    clearInterval(timer);
+    $('loading').classList.remove('show');
+    $('solveBtn').disabled = false;
+  }
+}
+
+// ── Q&A Functions ──
+$('qaBtn').addEventListener('click', doAsk);
+$('qaInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    doAsk();
+  }
+});
+
+async function doAsk() {
+  const input = $('qaInput');
+  const question = input.value.trim();
+  if (!question) return;
+  if (!lastSolveData) {
+    alert('请先求解一道题目');
+    return;
+  }
+
+  const loading = $('qaLoading');
+  const btn = $('qaBtn');
+  loading.style.display = 'flex';
+  btn.disabled = true;
+  input.disabled = true;
+
+  try {
+    const fd = new FormData();
+    fd.append('task_id', lastSolveData.task_id);
+    fd.append('question', question);
+    fd.append('subject', lastSolveData.subject);
+    fd.append('original_question', lastSolveData.question);
+    fd.append('solution', lastSolveData.solution);
+    fd.append('thinking', lastSolveData.thinking);
+    fd.append('answer', lastSolveData.answer);
+
+    const resp = await fetch('/api/ask', {
+      method: 'POST',
+      body: fd,
+      signal: AbortSignal.timeout(60000), // 60s timeout
+    });
+    const data = await resp.json();
+
+    if (data.error) {
+      alert(data.error);
+      return;
+    }
+
+    // Add to history (limit to 10 items)
+    const history = $('qaHistory');
+    const item = document.createElement('div');
+    item.className = 'qa-item';
+    item.innerHTML = `
+      <div class="qa-question">${escapeHtml(question)}</div>
+      <div class="qa-answer">${escapeHtml(data.answer)}</div>
+    `;
+    history.appendChild(item);
+
+    // Remove oldest items if over limit
+    while (history.children.length > 10) {
+      history.removeChild(history.firstChild);
+    }
+    input.value = '';
+  } catch (err) {
+    alert('请求失败: ' + err.message);
+  } finally {
+    loading.style.display = 'none';
+    btn.disabled = false;
+    input.disabled = false;
+  }
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ── Error Display ──
+function showError(message) {
+  $('errorMessage').textContent = message;
+  $('errorPanel').classList.add('show');
+  $('resultPanel').classList.remove('show');
+  $('loading').classList.remove('show');
+  $('imagePreview').classList.remove('show');
+  $('imageInput').value = '';
+  currentFile = null;
+  lastSolveData = null;
+}
+
+// ── Retry ──
+$('retryBtn').addEventListener('click', () => {
+  $('errorPanel').classList.remove('show');
+  if (lastRequestData) {
+    $('questionInput').value = lastRequestData.text;
+    // Restore file if possible (note: File input can't be programmatically set)
+    doSolve();
+  }
+});
+
+// ── Copy Buttons ──
+function setupCopyButton(btnId, contentSelector) {
+  const btn = $(btnId);
+  btn.addEventListener('click', async () => {
+    const content = $(contentSelector).textContent;
+    try {
+      await navigator.clipboard.writeText(content);
+      btn.classList.add('copied');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> 已复制`;
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> 复制`;
+      }, 2000);
+    } catch (err) {
+      console.error('复制失败:', err);
+    }
+  });
+}
+
+setupCopyButton('copyThinking', 'thinkingBox');
+setupCopyButton('copyAnswer', 'answerBox');
+
+// ── Keyboard Shortcuts ──
+document.addEventListener('keydown', (e) => {
+  // Ctrl/Cmd + Enter to submit
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    const activeEl = document.activeElement;
+    if (activeEl === $('questionInput') || activeEl === $('solveBtn')) {
+      e.preventDefault();
+      if (!$('solveBtn').disabled) doSolve();
+    }
+  }
+});
+
+// ── Solve Button ──
+$('solveBtn').addEventListener('click', doSolve);
+</script>
+</body>
+</html>
